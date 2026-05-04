@@ -1,0 +1,79 @@
+services:
+  cassandra1:
+    image: cassandra:4.1
+    container_name: cassandra1
+    hostname: cassandra1
+    restart: unless-stopped
+    environment:
+      CASSANDRA_WRITE_REQUEST_TIMEOUT_IN_MS: '30000'
+      CASSANDRA_CLUSTER_NAME: TaxiCluster
+      CASSANDRA_SEEDS: cassandra1
+      CASSANDRA_DC: DC1
+      CASSANDRA_RACK: RACK1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 1G
+      HEAP_NEWSIZE: 256M
+    volumes:
+    - cassandra1_data:/var/lib/cassandra
+    networks:
+    - cassandra_net
+    ports:
+    - 9042:9042
+    healthcheck:
+      test:
+      - CMD
+      - cqlsh
+      - -e
+      - describe keyspaces
+      interval: 30s
+      timeout: 20s
+      retries: 10
+  cassandra2:
+    image: cassandra:4.1
+    container_name: cassandra2
+    hostname: cassandra2
+    restart: unless-stopped
+    environment:
+      CASSANDRA_WRITE_REQUEST_TIMEOUT_IN_MS: '30000'
+      CASSANDRA_CLUSTER_NAME: TaxiCluster
+      CASSANDRA_SEEDS: cassandra1
+      CASSANDRA_DC: DC1
+      CASSANDRA_RACK: RACK1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 1G
+      HEAP_NEWSIZE: 256M
+    volumes:
+    - cassandra2_data:/var/lib/cassandra
+    networks:
+    - cassandra_net
+    depends_on:
+      cassandra1:
+        condition: service_healthy
+  cassandra3:
+    image: cassandra:4.1
+    container_name: cassandra3
+    hostname: cassandra3
+    restart: unless-stopped
+    environment:
+      CASSANDRA_WRITE_REQUEST_TIMEOUT_IN_MS: '30000'
+      CASSANDRA_CLUSTER_NAME: TaxiCluster
+      CASSANDRA_SEEDS: cassandra1
+      CASSANDRA_DC: DC1
+      CASSANDRA_RACK: RACK1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 1G
+      HEAP_NEWSIZE: 256M
+    volumes:
+    - cassandra3_data:/var/lib/cassandra
+    networks:
+    - cassandra_net
+    depends_on:
+      cassandra1:
+        condition: service_healthy
+volumes:
+  cassandra1_data: null
+  cassandra2_data: null
+  cassandra3_data: null
+networks:
+  cassandra_net:
+    driver: bridge
